@@ -1,0 +1,10 @@
+{
+  "name": "Twiggy Genie", "short_name": "Twiggy Genie", "description": "Tell Genie what you are craving. It finds food that fits your diet, allergies and budget.",
+  "id": "/", "start_url": "/genie", "scope": "/", "display": "standalone", "background_color": "#fbf4e6", "theme_color": "#fbf4e6", "lang": "en-IN",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [{ "name": "Living Thali", "url": "/thali" }, { "name": "Track orders", "url": "/orders" }]
+}

@@ -1,0 +1,173 @@
+@import 'tailwindcss';
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/*
+ * Colours. `ink`, `paper` and friends swap in dark mode. `char`, `cream` and `night` never do:
+ * they are for text on tangerine and for the parts of the page that are always dark.
+ */
+@theme {
+  --font-display: 'Anek Latin Variable', 'Anek Devanagari Variable', system-ui, sans-serif;
+  --font-sans: 'Hanken Grotesk Variable', 'Anek Devanagari Variable', system-ui, sans-serif;
+  --color-ivory: #fbf4e6;
+  --color-paper: #fffcf5;
+  --color-sand: #f4e8d2;
+  --color-line: #e5d5b9;
+  --color-ink: #2b1710;
+  --color-soft: #6b5346;
+  --color-saffron: #ff6d1f;
+  --color-saffron-deep: #ee5700;
+  --color-peach: #ffe1c8;
+  --color-ember: #a53800;
+  --color-brass: #e3a02a;
+  --color-leaf: #1f6a3b;
+  --color-leaf-pale: #dcebd2;
+  --color-chilli: #a3271a;
+  --color-chilli-pale: #fadfd6;
+  --color-steel: #d9d4cb;
+  --color-char: #2b1710;
+  --color-cream: #fff4e2;
+  --color-night: #22120c;
+  --shadow-lift: 0 1px 2px rgb(84 41 12 / 0.07), 0 14px 30px -18px rgb(84 41 12 / 0.38);
+  --shadow-float: 0 2px 4px rgb(84 41 12 / 0.08), 0 30px 60px -28px rgb(84 41 12 / 0.55);
+  --ease-out-soft: cubic-bezier(0.2, 0.8, 0.25, 1);
+  --animate-rise: rise 0.42s var(--ease-out-soft) both;
+  --animate-pop: pop 0.45s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+  --animate-shimmer: shimmer 1.4s ease-in-out infinite;
+  --animate-drift: drift 9s ease-in-out infinite;
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+  @keyframes pop { from { opacity: 0; transform: translate(var(--from-x, 0), var(--from-y, -40px)) scale(0.6); } }
+  @keyframes shimmer { 50% { opacity: 0.45; } }
+  @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes drift { 50% { transform: translateY(-10px) rotate(5deg); } }
+}
+
+[data-theme='dark'] {
+  --color-ivory: #1b100b;
+  --color-paper: #271913;
+  --color-sand: #35231b;
+  --color-line: #4a352a;
+  --color-ink: #f9ecd9;
+  --color-soft: #c8b09e;
+  --color-saffron: #ff7a2e;
+  --color-saffron-deep: #ff9350;
+  --color-peach: #4b2a17;
+  --color-ember: #ffa871;
+  --color-brass: #efb548;
+  --color-leaf: #86cc95;
+  --color-leaf-pale: #20372a;
+  --color-chilli: #ff9d8a;
+  --color-chilli-pale: #47211a;
+  --color-steel: #7d746a;
+  --shadow-lift: 0 1px 2px rgb(0 0 0 / 0.3), 0 14px 30px -18px rgb(0 0 0 / 0.8);
+  --shadow-float: 0 2px 4px rgb(0 0 0 / 0.3), 0 30px 60px -28px rgb(0 0 0 / 0.9);
+}
+
+@layer base {
+  html { color-scheme: light; scroll-padding-top: 5rem; -webkit-tap-highlight-color: transparent; }
+  html[data-theme='dark'] { color-scheme: dark; }
+  html, body, #root { height: 100%; }
+  body { @apply bg-ivory font-sans text-ink antialiased; }
+  /* Anek has a width axis. Headlines use its condensed end, like hand-painted shop signs. */
+  h1, h2, h3 { @apply font-display font-bold; font-stretch: 88%; letter-spacing: -0.012em; text-wrap: balance; }
+  button, [role='button'], select, summary { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 3px solid var(--color-saffron-deep); outline-offset: 2px; }
+  ::selection { background: var(--color-saffron); color: var(--color-char); }
+  summary { list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+}
+
+/* Sliders: a thin rail and a small brass bowl as the handle. */
+@layer base {
+  input[type='range'] { appearance: none; background: transparent; }
+  input[type='range']::-webkit-slider-runnable-track { height: 6px; border-radius: 9px; background: var(--color-line); }
+  input[type='range']::-moz-range-track { height: 6px; border-radius: 9px; background: var(--color-line); }
+  input[type='range']::-webkit-slider-thumb { appearance: none; width: 26px; height: 26px; margin-top: -10px; border-radius: 50%; border: 5px solid var(--color-brass); background: var(--color-saffron); box-shadow: 0 3px 8px rgb(60 25 5 / 0.35); }
+  input[type='range']::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; border: 5px solid var(--color-brass); background: var(--color-saffron); }
+}
+
+@utility field { @apply min-h-12 w-full rounded-xl border border-line bg-paper px-4 text-base text-ink placeholder:text-soft/80 focus-visible:border-saffron-deep; }
+@utility scrollbar-none { scrollbar-width: none; &::-webkit-scrollbar { display: none; } }
+@utility headline { font-family: var(--font-display); font-stretch: 78%; font-weight: 780; letter-spacing: -0.02em; line-height: 0.92; }
+@utility figure { font-family: var(--font-display); font-stretch: 84%; font-weight: 700; font-variant-numeric: tabular-nums; }
+@utility linkish { @apply underline decoration-saffron decoration-2 underline-offset-4 hover:decoration-ink; }
+
+/* ---------- Genie: steam from a bowl. One drawing; `data-mood` decides which parts move. ---------- */
+.genie { overflow: visible; }
+.genie * { transform-box: fill-box; }
+.genie .mood { opacity: 0; transition: opacity 0.25s; }
+.genie .body { transform-origin: 50% 100%; animation: sway 5.5s ease-in-out infinite; }
+.genie .wisp { transform-origin: 50% 100%; animation: wisp 4.2s ease-in-out infinite; }
+.genie .wisp.b { animation-delay: -2.1s; }
+.genie .eyes { transform-origin: 50% 50%; animation: blink 5s infinite; }
+.genie .leaves { transform-origin: 20% 100%; animation: sway 3.4s ease-in-out infinite reverse; }
+.genie[data-mood='listening'] .m-listening, .genie[data-mood='thinking'] .m-thinking, .genie[data-mood='searching'] .m-searching, .genie[data-mood='recommending'] .m-recommending,
+.genie[data-mood='waiting'] .m-waiting, .genie[data-mood='celebrating'] .m-celebrating, .genie[data-mood='tracking'] .m-tracking { opacity: 1; }
+.genie[data-mood='listening'] .m-listening path { animation: ping-arc 1.4s ease-out infinite; }
+.genie[data-mood='listening'] .m-listening path:nth-child(even) { animation-delay: 0.35s; }
+.genie[data-mood='listening'] .head { transform: rotate(7deg); transform-origin: 50% 80%; }
+.genie[data-mood='thinking'] .pupils { transform: translate(3px, -5px); }
+.genie[data-mood='thinking'] .m-thinking circle { animation: puff 1.5s ease-in-out infinite; }
+.genie[data-mood='thinking'] .m-thinking circle:nth-child(2) { animation-delay: 0.2s; }
+.genie[data-mood='thinking'] .m-thinking circle:nth-child(3) { animation-delay: 0.4s; }
+.genie[data-mood='searching'] .pupils { animation: scan 1.6s ease-in-out infinite; }
+.genie[data-mood='searching'] .m-searching { animation: hover-lens 1.6s ease-in-out infinite; }
+.genie[data-mood='recommending'] .m-recommending { animation: offer 2.4s ease-in-out infinite; }
+.genie[data-mood='waiting'] .m-waiting { transform-origin: 50% 50%; animation: nudge 2.2s ease-in-out infinite; }
+.genie[data-mood='celebrating'] .body { animation: hop 0.9s ease-in-out infinite; }
+.genie[data-mood='celebrating'] .m-celebrating path { transform-origin: 50% 50%; animation: petal 1.6s ease-in infinite; }
+.genie[data-mood='celebrating'] .m-celebrating path:nth-child(3n) { animation-delay: 0.5s; }
+.genie[data-mood='celebrating'] .m-celebrating path:nth-child(3n + 1) { animation-delay: 1s; }
+.genie[data-mood='celebrating'] .eyes, .genie:not([data-mood='celebrating']) .happy { display: none; }
+.genie[data-mood='tracking'] .m-tracking .wheel { transform-origin: 50% 50%; animation: spin 0.8s linear infinite; }
+.genie[data-mood='tracking'] .body { animation: lean 1.2s ease-in-out infinite; }
+@keyframes sway { 0%, 100% { transform: rotate(-2.2deg) scaleY(1); } 50% { transform: rotate(2.2deg) scaleY(1.025); } }
+@keyframes lean { 0%, 100% { transform: rotate(-9deg); } 50% { transform: rotate(-6deg) scaleY(1.02); } }
+@keyframes wisp { 0% { opacity: 0; transform: translateY(8px) scaleY(0.7); } 40% { opacity: 0.85; } 100% { opacity: 0; transform: translateY(-16px) scaleY(1.1); } }
+@keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
+@keyframes ping-arc { 0% { opacity: 0; } 40% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes puff { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+@keyframes scan { 0%, 100% { transform: translateX(-5px); } 50% { transform: translateX(5px); } }
+@keyframes hover-lens { 0%, 100% { transform: translateX(-8px); } 50% { transform: translateX(8px); } }
+@keyframes offer { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes nudge { 0%, 70%, 100% { transform: scale(1); } 85% { transform: scale(1.12); } }
+@keyframes hop { 0%, 100% { transform: translateY(0) scaleY(0.97); } 45% { transform: translateY(-13px) scaleY(1.04); } }
+@keyframes petal { from { opacity: 1; } to { opacity: 0; transform: translateY(70px) rotate(220deg); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---------- The plate ---------- */
+.plate { background: radial-gradient(circle at 34% 28%, #fbf8f1 0 8%, #e2ddd3 38%, #cfc8bc 62%, #ece7de 84%, #bfb7aa 100%); }
+.plate-well { background: radial-gradient(circle at 60% 70%, #eeeae2, #d6d0c5 70%); box-shadow: inset 0 6px 18px rgb(60 35 15 / 0.32), inset 0 -2px 6px rgb(255 255 255 / 0.8); }
+.katori { background: linear-gradient(145deg, #fdfbf6, #b9b1a4 55%, #ece7de); }
+[data-theme='dark'] .plate, [data-theme='dark'] .plate-well, [data-theme='dark'] .katori { filter: brightness(0.86); }
+
+/* ---------- Tracking scene ---------- */
+.scene .steam-line { animation: wisp 3s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+.scene .steam-line:nth-child(2) { animation-delay: -1s; }
+.scene .steam-line:nth-child(3) { animation-delay: -2s; }
+.scene .road { animation: road 1.1s linear infinite; }
+.scene .wheel { transform-box: fill-box; transform-origin: 50% 50%; animation: spin 0.7s linear infinite; }
+.scene .bob { animation: bob 0.6s ease-in-out infinite; }
+.scene .pan { transform-box: fill-box; transform-origin: 80% 80%; animation: toss 1.6s ease-in-out infinite; }
+.scene .food { transform-box: fill-box; animation: flip 1.6s ease-in-out infinite; }
+@keyframes road { to { stroke-dashoffset: -48; } }
+@keyframes bob { 50% { transform: translateY(-1.5px); } }
+@keyframes toss { 0%, 60%, 100% { transform: rotate(0); } 30% { transform: rotate(-12deg); } }
+@keyframes flip { 0%, 20%, 75%, 100% { transform: translateY(0) rotate(0); } 48% { transform: translateY(-26px) rotate(160deg); } }
+
+/* Voice bars follow the real microphone level through --level. */
+.voicebar { height: calc(6px + var(--level, 0) * var(--reach, 26px)); transition: height 0.08s linear; }
+
+::view-transition-old(root) { animation-duration: 0.14s; }
+::view-transition-new(root) { animation-duration: 0.24s; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  .genie .wisp, .scene .steam-line { opacity: 0.5; animation: none !important; }
+  .genie .m-celebrating path { animation: none !important; }
+}
+
+/* Landing page: ingredients float, and lean away from the pointer by --d pixels. */
+.depth { translate: calc(var(--mx, 0) * var(--d) * 1px) calc(var(--my, 0) * var(--d) * 1px); transition: translate 0.5s var(--ease-out-soft); animation: var(--animate-drift); }
+.depth:nth-child(even) { animation-delay: -4s; }
+@media (prefers-reduced-motion: reduce) { .depth { translate: none; } }

@@ -1,0 +1,11 @@
+node_modules
+dist
+.git
+.env
+.env.*
+.pgdata
+.claude
+test-results
+playwright-report
+*.log
+*.md

@@ -1,0 +1,7 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "twiggy-dev", "runtimeExecutable": "node", "runtimeArgs": ["-e", "process.env.PORT = '8787'; require('node:child_process').spawn('npm run dev', { shell: true, stdio: 'inherit' })"], "port": 5173 },
+    { "name": "twiggy-gemini-only", "runtimeExecutable": "node", "runtimeArgs": ["-e", "process.env.PORT = '8787'; process.env.LLM_FALLBACK_PROVIDER = 'rules'; process.env.LLM_FALLBACK_API_KEY = ''; require('node:child_process').spawn('npm run dev', { shell: true, stdio: 'inherit' })"], "port": 5173 }
+  ]
+}

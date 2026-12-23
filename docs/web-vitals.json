@@ -1,0 +1,100 @@
+{
+  "measuredAt": "2026-12-23T08:19:40.619Z",
+  "runs": 3,
+  "profiles": {
+    "phone": {
+      "viewport": {
+        "width": 412,
+        "height": 823
+      },
+      "cpu": 4,
+      "net": {
+        "offline": false,
+        "latency": 150,
+        "downloadThroughput": 209715.2,
+        "uploadThroughput": 96000
+      }
+    },
+    "desktop": {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "cpu": 1,
+      "net": {
+        "offline": false,
+        "latency": 40,
+        "downloadThroughput": 1310720,
+        "uploadThroughput": 1310720
+      }
+    }
+  },
+  "rows": [
+    {
+      "profile": "phone",
+      "path": "/",
+      "ttfbMs": 153,
+      "fcpMs": 2264,
+      "lcpMs": 3368,
+      "cls": 0,
+      "blockingMs": 204,
+      "downloadKb": 513,
+      "lcpElement": "H1 at you’re craving. I’ll handle the rest."
+    },
+    {
+      "profile": "phone",
+      "path": "/genie",
+      "ttfbMs": 152,
+      "fcpMs": 2004,
+      "lcpMs": 2820,
+      "cls": 0,
+      "blockingMs": 371,
+      "downloadKb": 466,
+      "lcpElement": "P get, and I never order without your yes."
+    },
+    {
+      "profile": "phone",
+      "path": "/thali",
+      "ttfbMs": 152,
+      "fcpMs": 1960,
+      "lcpMs": 3416,
+      "cls": 0,
+      "blockingMs": 189,
+      "downloadKb": 475,
+      "lcpElement": "P art and plate are always the same thing."
+    },
+    {
+      "profile": "desktop",
+      "path": "/",
+      "ttfbMs": 42,
+      "fcpMs": 572,
+      "lcpMs": 572,
+      "cls": 0,
+      "blockingMs": 3,
+      "downloadKb": 533,
+      "lcpElement": "H1 at you’re craving. I’ll handle the rest."
+    },
+    {
+      "profile": "desktop",
+      "path": "/genie",
+      "ttfbMs": 42,
+      "fcpMs": 452,
+      "lcpMs": 968,
+      "cls": 0.006,
+      "blockingMs": 0,
+      "downloadKb": 466,
+      "lcpElement": "H1 Speed, what are you craving?"
+    },
+    {
+      "profile": "desktop",
+      "path": "/thali",
+      "ttfbMs": 42,
+      "fcpMs": 488,
+      "lcpMs": 1108,
+      "cls": 0,
+      "blockingMs": 0,
+      "downloadKb": 475,
+      "lcpElement": "H1 Living Thali"
+    }
+  ]
+}

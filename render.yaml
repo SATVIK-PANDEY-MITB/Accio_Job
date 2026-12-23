@@ -1,0 +1,29 @@
+# Render Blueprint: one always-listening Node process. Secrets are typed into the dashboard, never stored here.
+services:
+  - type: web
+    name: twiggy-genie
+    runtime: docker
+    plan: free # sleeps after 15 idle minutes; use 0.5c-512mb while judges are testing
+    region: singapore
+    healthCheckPath: /api/live
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: PUBLIC_URL
+        sync: false
+      - key: LLM_API_KEY
+        sync: false
+      - key: LLM_PROVIDER
+        value: openai
+      - key: LLM_MODEL
+        value: gemini-3.5-flash-lite
+      - key: LLM_BASE_URL
+        value: https://generativelanguage.googleapis.com/v1beta/openai/
+      - key: LLM_FALLBACK_API_KEY
+        sync: false
+      - key: LLM_FALLBACK_PROVIDER
+        value: openai
+      - key: LLM_FALLBACK_MODEL
+        value: openai/gpt-oss-120b
+      - key: LLM_FALLBACK_BASE_URL
+        value: https://api.groq.com/openai/v1

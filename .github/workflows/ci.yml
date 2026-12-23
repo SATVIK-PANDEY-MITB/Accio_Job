@@ -1,0 +1,50 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      # The same suites on a real Postgres server, which is what production uses.
+      - run: npm run test:postgres
+      # Offline engine: free, and exits non-zero on any failure. Live LLM evals are run by hand because they cost money.
+      - run: npm run eval -- --engine=rules
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: { name: browser-failures, path: test-results }
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t twiggy-genie .
+      - name: Start against Postgres and check health
+        run: |
+          docker network create t
+          docker run -d --name pg --network t -e POSTGRES_PASSWORD=ci postgres:17
+          until docker exec pg pg_isready -U postgres; do sleep 1; done
+          docker run -d --name app --network t -p 8787:8787 -e DATABASE_URL=postgres://postgres:ci@pg:5432/postgres twiggy-genie
+          for i in $(seq 1 30); do curl -sf localhost:8787/api/health && exit 0; sleep 1; done
+          docker logs app; exit 1

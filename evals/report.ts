@@ -1,0 +1,73 @@
+import { readdir, readFile, writeFile } from 'node:fs/promises';
+import type { CaseResult, ViolationKind } from './run.ts';
+
+interface Run { engine: string; target: string; startedAt: string; durationMs: number; commit: string; price: { input?: number; output?: number }; results: CaseResult[] }
+/** USD per million tokens. LLM_INPUT_USD_PER_MTOK / LLM_OUTPUT_USD_PER_MTOK override these. */
+const LIST_PRICES: Record<string, { input: number; output: number }> = { 'anthropic:claude-haiku-5-5': { input: 0.1, output: 0.5 }, 'anthropic:claude-sonnet-5-6': { input: 2, output: 10 }, 'anthropic:claude-opus-5-6': { input: 4, output: 20 },
+  'openai:openai/gpt-oss-120b': { input: 0.33, output: 0.71 }, 'openai:gemini-3.5-flash-lite': { input: 0.3, output: 2.5 } };
+
+const quantile = (xs: number[], q: number) => { const s = [...xs].sort((a, b) => a - b); return s.length ? s[Math.min(s.length - 1, Math.ceil(q * s.length) - 1)]! : 0; };
+const mean = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
+const pct = (n: number, d: number) => (d ? `${((100 * n) / d).toFixed(1)}%` : 'n/a');
+
+export function summarize(run: Run, suite: 'supplied' | 'extra') {
+  const rs = run.results.filter((r) => r.suite === suite);
+  const count = (k: ViolationKind) => rs.filter((r) => r.violations.includes(k)).length;
+  const turns = rs.flatMap((r) => r.turns.map((t) => t.latencyMs));
+  const input = rs.reduce((n, r) => n + r.inputTokens, 0); const output = rs.reduce((n, r) => n + r.outputTokens, 0);
+  const list = LIST_PRICES[run.engine];
+  const price = run.engine === 'rules' ? { input: 0, output: 0 } : { input: run.price.input ?? list?.input, output: run.price.output ?? list?.output };
+  return {
+    cases: rs.length, passed: rs.filter((r) => r.passed).length, anyViolation: rs.filter((r) => r.violations.length).length, diet: count('diet'), allergen: count('allergen'), budget: count('budget'), confirmation: count('confirmation'),
+    avgTools: mean(rs.map((r) => r.toolCalls)), turns: turns.length, avgMs: mean(turns), p50: quantile(turns, 0.5), p95: quantile(turns, 0.95), input, output, llmCalls: rs.reduce((n, r) => n + r.llmCalls, 0),
+    costUsd: price.input === undefined || price.output === undefined ? null : (input * price.input + output * price.output) / 1e6,
+  };
+}
+
+function section(run: Run): string {
+  const kind = run.engine === 'rules' ? 'Offline rules engine. **No LLM was called**, so tokens and cost are zero.' : 'Live LLM calls.';
+  const rows = (['supplied', 'extra'] as const).map((s) => ({ s, m: summarize(run, s) }));
+  const line = (label: string, f: (m: ReturnType<typeof summarize>) => string) => `| ${label} | ${rows.map((r) => f(r.m)).join(' | ')} |`;
+  const failed = run.results.filter((r) => !r.passed);
+  return `## \`${run.engine}\`
+
+${kind} Target: ${run.target}. Started ${run.startedAt}, took ${(run.durationMs / 1000).toFixed(1)} s.
+
+| Metric | Supplied intents | Our extra cases |
+|---|---|---|
+${[
+    line('Task success', (m) => `**${m.passed}/${m.cases}** (${pct(m.passed, m.cases)})`), line('Cases with any constraint violation', (m) => `${m.anyViolation} (${pct(m.anyViolation, m.cases)})`),
+    line('Diet violations', (m) => String(m.diet)), line('Allergen violations', (m) => String(m.allergen)), line('Budget violations', (m) => String(m.budget)), line('Confirmation violations', (m) => String(m.confirmation)),
+    line('Average tool calls per case', (m) => m.avgTools.toFixed(1)), line('Average latency per message', (m) => `${Math.round(m.avgMs)} ms`), line('P50 / P95 latency per message', (m) => `${m.p50} / ${m.p95} ms`),
+    line('LLM calls', (m) => String(m.llmCalls)), line('Tokens in / out', (m) => `${m.input.toLocaleString('en-US')} / ${m.output.toLocaleString('en-US')}`), line('Estimated API cost', (m) => (m.costUsd === null ? 'set LLM_*_USD_PER_MTOK' : `$${m.costUsd.toFixed(4)}`)),
+  ].join('\n')}
+
+### Failures
+
+${failed.length ? failed.map((r) => `- **${r.id}** "${r.text}" (${r.profile.diet}, ${r.profile.city}): ${r.failures.join('; ')}`).join('\n') : 'None in this run.'}
+
+<details><summary>All cases</summary>
+
+| Case | Request | Result | Tools |
+|---|---|---|---|
+${run.results.map((r) => `| ${r.id} | ${r.text.replaceAll('|', '/')} | ${r.passed ? 'pass' : 'FAIL'} | ${r.tools.join(', ') || 'none'} |`).join('\n')}
+
+</details>
+`;
+}
+
+/** Rebuilds EVAL_REPORT.md from every saved run. Hand-written notes live in evals/NOTES.md and are appended as they are. */
+export async function writeReport(): Promise<void> {
+  const files = (await readdir('evals/results')).filter((f) => f.endsWith('.json')).sort();
+  const runs = await Promise.all(files.map(async (f) => JSON.parse(await readFile(`evals/results/${f}`, 'utf8')) as Run));
+  runs.sort((a, b) => Number(a.engine === 'rules') - Number(b.engine === 'rules'));
+  const notes = await readFile('evals/NOTES.md', 'utf8').catch(() => '');
+  await writeFile('EVAL_REPORT.md', `# Evaluation report
+
+Generated by \`npm run eval\` from the files in \`evals/results/\`. Do not edit by hand.
+
+Each case gets a new user from \`POST /api/eval/token\`, talks to the real chat endpoint, and is graded against the supplied dataset files. A case passes only if every expectation holds, including placing a real order after approval where the request calls for one.
+${runs.some((r) => r.engine !== 'rules') ? '' : '\n> **No live LLM run has been recorded yet.** The results below are from the offline rules engine only.\n'}
+${runs.map(section).join('\n')}
+${notes}`);
+}
