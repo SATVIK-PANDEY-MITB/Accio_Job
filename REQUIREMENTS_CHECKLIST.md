@@ -64,14 +64,13 @@
 |---|---|---|
 | 15 screens, phone and desktop, light and dark | Done | `screens.spec.ts` checks accessibility (axe, WCAG A and AA) and width |
 | Production build | Done | Started in production mode on real Postgres, survived a restart with an active order |
-| CI workflow | Written, never run | `.github/workflows/ci.yml` runs on the first push |
-| Dockerfile | Written, never built | Docker is not installed here. CI builds and starts it |
+| CI workflow | Done | `.github/workflows/ci.yml` passed on GitHub on 24 December 2026 |
+| Dockerfile | Done | CI builds the image, starts it on Postgres and checks its health |
 | Public deployment until 31 January 2027 | **Open** | Needs your accounts. See [DEPLOYMENT.md](DEPLOYMENT.md) |
 | Documentation | Done | This folder |
 
 ## Before you submit
 
-1. Push to GitHub and check that CI is green.
-2. Deploy, then run the smoke test.
-3. Try voice once with a real microphone.
-4. Complete the AI usage log in the README.
+1. Deploy, then run the smoke test.
+2. Try voice once with a real microphone.
+3. Complete the AI usage log in the README.

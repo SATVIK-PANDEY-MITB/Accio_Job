@@ -16,11 +16,12 @@ Last updated 23 December 2026.
 
 | Check | Result |
 |---|---|
-| Unit and integration tests | 149 of 149 |
+| Unit and integration tests | 154 of 154, on 25 December |
 | Integration tests on real Postgres | 89 of 89 |
-| Browser tests, desktop and phone, light and dark | 85 of 85 |
+| Browser tests, desktop and phone, light and dark | 85 of 86 in the full run on 25 December. One timed out on a busy computer, then passed 8 of 8 repeats |
 | Live evaluation, Gemini | 55 of 56, no rule violations |
 | Offline evaluation | 56 of 56 |
+| GitHub Actions: checks, browser tests, Docker image | All passed on 24 December 2026 |
 | Production mode on a temporary Postgres | Started, restarted, one order from three simultaneous checkouts |
 
 ## Not done
@@ -29,9 +30,7 @@ Last updated 23 December 2026.
 |---|---|
 | Full evaluation of the backup model | The Groq account allows 100 requests a day, too few for all 56 chats |
 | Deployment | Your GitHub, Render and Neon accounts |
-| Docker image build | Docker, or the first CI run |
 | Voice with a real microphone | A person speaking. Tests replace only the browser's recogniser |
-| Git history | You make the commits, as the competition is solo |
 
 ## Key decisions
 

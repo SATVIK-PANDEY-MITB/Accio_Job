@@ -1,5 +1,7 @@
 # Twiggy Genie
 
+[![CI](https://github.com/SATVIK-PANDEY-MITB/Accio_Job/actions/workflows/ci.yml/badge.svg)](https://github.com/SATVIK-PANDEY-MITB/Accio_Job/actions/workflows/ci.yml)
+
 **Tell me what you're craving. I'll handle the rest.**
 
 Order food by talking to it. Genie understands English, Hindi and Hinglish, respects your diet, allergies and budget, and never orders without your clear yes. The same ordering system is open to any AI client through MCP.
