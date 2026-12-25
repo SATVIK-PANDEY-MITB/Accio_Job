@@ -155,3 +155,11 @@ test('the installed app opens offline, says so, and never stores private data', 
   await expect(page.getByText(/offline/i).first()).toBeVisible();
   await context.setOffline(false);
 });
+
+test('the first page fills in by itself when the server is slow to start', async ({ page }) => {
+  let refused = 0;
+  await page.route('**/api/showcase*', (route) => (refused++ < 2 ? route.fulfill({ status: 502, contentType: 'text/plain', body: 'Bad Gateway' }) : route.continue()));
+  await page.goto('/');
+  await expect(page.getByText(/^On the table:/)).toBeVisible({ timeout: 15_000 });
+  expect(refused).toBeGreaterThan(2);
+});

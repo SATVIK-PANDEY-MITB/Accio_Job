@@ -13,13 +13,25 @@ async function failure(res: Response): Promise<ApiError> {
   return new ApiError(code, message, details);
 }
 
-export async function api<T>(path: string, opts: { method?: string; body?: unknown; signal?: AbortSignal } = {}): Promise<T> {
+/** Waits between tries while the server is still starting: about 15 seconds in all. */
+const STARTING_WAITS = [1000, 2000, 4000, 8000];
+/** 502, 503 and 504 without our own error body come from the host in front of the server, not from the server. */
+const isStarting = (res: Response) => res.status >= 502 && res.status <= 504 && !(res.headers.get('content-type') ?? '').includes('json');
+
+export async function api<T>(path: string, opts: { method?: string; body?: unknown; signal?: AbortSignal } = {}, tries = 0): Promise<T> {
   let res: Response;
   try {
     res = await fetch(path, { method: opts.method ?? 'GET', signal: opts.signal, ...(opts.body === undefined ? {} : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(opts.body) }) });
   } catch (e) {
     if (opts.signal?.aborted) throw e;
     throw new ApiError('OFFLINE', 'Could not reach Twiggy. Check your connection and try again.');
+  }
+  // Only reads are repeated. Repeating a write could do it twice.
+  const wait = (opts.method ?? 'GET') === 'GET' && isStarting(res) ? STARTING_WAITS[tries] : undefined;
+  if (wait !== undefined) {
+    await new Promise((done) => setTimeout(done, wait));
+    opts.signal?.throwIfAborted();
+    return api<T>(path, opts, tries + 1);
   }
   if (!res.ok) throw await failure(res);
   return (res.status === 204 ? undefined : await res.json()) as T;
