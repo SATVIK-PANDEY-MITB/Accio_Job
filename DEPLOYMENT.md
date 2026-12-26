@@ -1,6 +1,6 @@
 # Deployment
 
-**Status: not deployed yet.** You need your own accounts for the steps below. The production build was started locally in production mode against a real Postgres server and checked. CI builds the Docker image, starts it on Postgres and checks its health on every push.
+**Status: live at https://twiggy-genie-sesh.onrender.com since 26 December 2026.** The free database must be upgraded or replaced before 25 January 2027. The production build was started locally in production mode against a real Postgres server and checked. CI builds the Docker image, starts it on Postgres and checks its health on every push.
 
 ## What the host must support
 

@@ -4,6 +4,8 @@
 
 **Tell me what you're craving. I'll handle the rest.**
 
+**Live app: https://twiggy-genie-sesh.onrender.com** (on a free host, so the first visit can take about a minute to wake it). MCP endpoint: `https://twiggy-genie-sesh.onrender.com/mcp`
+
 Order food by talking to it. Genie understands English, Hindi and Hinglish, respects your diet, allergies and budget, and never orders without your clear yes. The same ordering system is open to any AI client through MCP.
 
 ![Landing page](docs/screens/landing.jpg)
@@ -35,7 +37,7 @@ Also in the app: cravings, dish comparison, swaps, Surprise me, saved plates, a 
 | Living Thali, What-if Explorer, How Genie found this | Working and tested |
 | Voice, Hinglish, group ordering, time-of-day suggestions | Working. Voice was tested with a stand-in recogniser, not a real microphone |
 | Evaluation with a live LLM | Done with Gemini: 55 of 56, no rule violations |
-| Public deployment | **Not deployed yet.** See [DEPLOYMENT.md](DEPLOYMENT.md) |
+| Public deployment | Live on Render since 26 December 2026: https://twiggy-genie-sesh.onrender.com |
 
 ## Quick start
 
@@ -200,7 +202,7 @@ evals, tests          evaluation and tests
 
 ## Limitations
 
-- No public deployment yet.
+- The live app runs on a free host that sleeps after 15 idle minutes.
 - The free Gemini tier allows 15 requests a minute, which is too few for many users at once. The app then falls back to Groq or the offline engine.
 - Live updates are held in memory, so run one instance.
 - The dataset has no delivery fees or taxes, so totals are item prices only.

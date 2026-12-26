@@ -66,11 +66,10 @@
 | Production build | Done | Started in production mode on real Postgres, survived a restart with an active order |
 | CI workflow | Done | `.github/workflows/ci.yml` passed on GitHub on 24 December 2026 |
 | Dockerfile | Done | CI builds the image, starts it on Postgres and checks its health |
-| Public deployment until 31 January 2027 | **Open** | Needs your accounts. See [DEPLOYMENT.md](DEPLOYMENT.md) |
+| Public deployment until 31 January 2027 | Live | https://twiggy-genie-sesh.onrender.com. Checked: health, a full order, 14 MCP tools. Keep it running, see [DEPLOYMENT.md](DEPLOYMENT.md) |
 | Documentation | Done | This folder |
 
 ## Before you submit
 
-1. Deploy, then run the smoke test.
-2. Try voice once with a real microphone.
-3. Complete the AI usage log in the README.
+1. Try voice once with a real microphone.
+2. Complete the AI usage log in the README.
