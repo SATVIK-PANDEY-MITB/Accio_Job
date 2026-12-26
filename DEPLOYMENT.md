@@ -1,6 +1,6 @@
 # Deployment
 
-**Status: not deployed yet.** You need your own accounts for the steps below. The production build was started locally in production mode against a real Postgres server and checked. The Docker image has not been built, because Docker is not installed on the development machine. CI builds and starts it on the first push.
+**Status: not deployed yet.** You need your own accounts for the steps below. The production build was started locally in production mode against a real Postgres server and checked. CI builds the Docker image, starts it on Postgres and checks its health on every push.
 
 ## What the host must support
 
@@ -19,16 +19,14 @@ Do **not** use Render's own free Postgres: it expires after 30 days. Limits were
 
 ### Steps
 
-1. **Repository.** Create a GitHub repository and push this folder. `.env` is ignored by Git.
-2. **Database.** In Neon, create a project in Singapore and copy the pooled connection string. It must end with `sslmode=require`.
-3. **LLM keys.** Create a Gemini key (main) and a Groq key (backup). Set a monthly spending limit with each provider.
-4. **Service.** In Render choose New, Blueprint, and select the repository. Enter:
+1. **Database.** In Neon, create a project in Singapore and copy the pooled connection string. It must contain `sslmode=require`.
+2. **Service.** In Render choose New, Blueprint, and select the repository. Enter two values:
    - `DATABASE_URL`: the Neon string
    - `LLM_API_KEY`: your Gemini key
-   - `LLM_FALLBACK_API_KEY`: your Groq key
-   - `PUBLIC_URL`: the service address, such as `https://twiggy-genie.onrender.com`
-5. **First start.** Tables are created and the catalogue is loaded automatically.
-6. **Check it.** Run the smoke test below, then place one order in the browser.
+3. **First start.** Tables are created and the catalogue is loaded automatically. The app reads its own address from Render.
+4. **Check it.** Run the smoke test below, then place one order in the browser.
+
+**Optional Groq backup.** In the service's Environment page set `LLM_FALLBACK_PROVIDER` to `openai`, `LLM_FALLBACK_MODEL` to `openai/gpt-oss-120b`, `LLM_FALLBACK_BASE_URL` to `https://api.groq.com/openai/v1` and `LLM_FALLBACK_API_KEY` to your key.
 
 For another provider change `LLM_MODEL` and `LLM_BASE_URL`. `.env.example` explains every variable.
 

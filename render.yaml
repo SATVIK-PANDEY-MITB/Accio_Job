@@ -9,8 +9,6 @@ services:
     envVars:
       - key: DATABASE_URL
         sync: false
-      - key: PUBLIC_URL
-        sync: false
       - key: LLM_API_KEY
         sync: false
       - key: LLM_PROVIDER
@@ -19,11 +17,6 @@ services:
         value: gemini-3.5-flash-lite
       - key: LLM_BASE_URL
         value: https://generativelanguage.googleapis.com/v1beta/openai/
-      - key: LLM_FALLBACK_API_KEY
-        sync: false
+      # The offline engine answers when Gemini is busy. DEPLOYMENT.md shows how to add Groq in between.
       - key: LLM_FALLBACK_PROVIDER
-        value: openai
-      - key: LLM_FALLBACK_MODEL
-        value: openai/gpt-oss-120b
-      - key: LLM_FALLBACK_BASE_URL
-        value: https://api.groq.com/openai/v1
+        value: rules

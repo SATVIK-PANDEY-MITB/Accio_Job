@@ -41,5 +41,7 @@ export function loadConfig(overrides: Partial<Record<keyof Config, string>> = {}
   if (!parsed.success) throw new Error(`Invalid environment: ${z.prettifyError(parsed.error)}`);
   const cfg = parsed.data;
   if (cfg.NODE_ENV === 'production' && !cfg.DATABASE_URL) throw new Error('DATABASE_URL is required in production');
+  // Render tells every service its own address, so it does not have to be typed in.
+  cfg.PUBLIC_URL ||= process.env.RENDER_EXTERNAL_URL ?? '';
   return cfg;
 }
