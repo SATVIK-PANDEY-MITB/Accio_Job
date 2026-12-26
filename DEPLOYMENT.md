@@ -6,25 +6,24 @@
 
 One always-running Node 22 process, long HTTP responses (SSE) and outbound HTTPS. Serverless functions do not fit: the order clock and live streams need a process that stays up.
 
-## Recommended: Render + Neon
+## Recommended: Render, later with Neon
 
 | Part | Plan | Limit that matters |
 |---|---|---|
 | Render web service | Free | Sleeps after 15 minutes without requests, then needs about a minute to wake |
 | Neon Postgres | Free | 100 compute hours a month, sleeps after 5 idle minutes, data does not expire |
 
-Do **not** use Render's own free Postgres: it expires after 30 days. Limits were read from the providers' documentation on 23 December 2026, so check them again.
+The blueprint starts with Render's own free Postgres because it needs no copied password. It expires after 30 days, so step 5 matters. Limits were read from the providers' documentation on 23 December 2026, so check them again.
 
 **A sleeping free service can time out an automated grader.** Use a paid Render instance (`plan: 0.5c-512mb` in `render.yaml`) from submission until 31 January 2027.
 
 ### Steps
 
-1. **Database.** In Neon, create a project in Singapore and copy the pooled connection string. It must contain `sslmode=require`.
-2. **Service.** In Render choose New, Blueprint, and select the repository. Enter two values:
-   - `DATABASE_URL`: the Neon string
-   - `LLM_API_KEY`: your Gemini key
-3. **First start.** Tables are created and the catalogue is loaded automatically. The app reads its own address from Render.
+1. **Service and database.** In Render choose New, Blueprint, and select the repository. Both are created together, and the database address is passed on automatically.
+2. **First start.** Tables are created and the catalogue is loaded automatically. The app reads its own address from Render.
+3. **Gemini key.** On the service's Environment page add `LLM_API_KEY`. Until then the offline engine answers.
 4. **Check it.** Run the smoke test below, then place one order in the browser.
+5. **Before 30 days pass,** upgrade the database, or create a Neon project in Singapore and set `DATABASE_URL` to its pooled connection string with `sslmode=require`. A new database starts without the old accounts and orders.
 
 **Optional Groq backup.** In the service's Environment page set `LLM_FALLBACK_PROVIDER` to `openai`, `LLM_FALLBACK_MODEL` to `openai/gpt-oss-120b`, `LLM_FALLBACK_BASE_URL` to `https://api.groq.com/openai/v1` and `LLM_FALLBACK_API_KEY` to your key.
 
