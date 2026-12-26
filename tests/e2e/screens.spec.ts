@@ -9,7 +9,7 @@ const check = async (page: Parameters<typeof noSideScroll>[0], name: string) => 
   expect(violations.map((v) => `${name}: ${v.id} ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`)).toEqual([]);
 };
 
-for (const [name, path] of [['login', '/login'], ['signup', '/signup'], ['credits', '/credits'], ['missing page', '/nowhere']] as const)
+for (const [name, path] of [['login', '/login'], ['signup', '/signup'], ['credits', '/credits'], ['privacy', '/privacy'], ['missing page', '/nowhere']] as const)
   test(`public screen: ${name}`, async ({ page }) => { await page.goto(path); await expect(page.getByRole('heading', { level: 1 })).toBeVisible(); await check(page, name); });
 
 const settled = (page: Parameters<typeof noSideScroll>[0]) => page.waitForLoadState('networkidle', { timeout: 5_000 }).catch(() => {});

@@ -26,7 +26,7 @@ Order food by talking to it. Genie understands English, Hindi and Hinglish, resp
 | **What-if Explorer** | Cheaper, sooner, milder or for more people: see calculated alternatives side by side. Your cart changes only when you choose one |
 | **How Genie found this** | Every answer shows how many dishes each rule removed, which MCP tools ran and how long they took. Real numbers only |
 
-Also in the app: cravings, dish comparison, swaps, Surprise me, saved plates, a taste profile you can switch off, checked reorders, group ordering with QR invites, votes, a shared budget and bill splitting, dark mode, and an installable app that opens offline.
+Also in the app: cravings, dish comparison, swaps, Surprise me, saved plates, a taste profile you can switch off, checked reorders, group ordering with QR invites, votes, a shared budget and bill splitting, dark mode, and an installable app that opens offline. People can download all their data, delete their account, print a receipt and read [what the AI sees](https://twiggy-genie-sesh.onrender.com/privacy).
 
 ## Status
 

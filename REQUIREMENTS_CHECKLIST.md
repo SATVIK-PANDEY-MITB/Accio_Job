@@ -64,6 +64,7 @@
 |---|---|---|
 | 15 screens, phone and desktop, light and dark | Done | `screens.spec.ts` checks accessibility (axe, WCAG A and AA) and width |
 | Production build | Done | Started in production mode on real Postgres, survived a restart with an active order |
+| Download my data, delete my account, privacy page | Done | `rest.test.ts` "exports your own data", `features.spec.ts` |
 | CI workflow | Done | `.github/workflows/ci.yml` passed on GitHub on 24 December 2026 |
 | Dockerfile | Done | CI builds the image, starts it on Postgres and checks its health |
 | Public deployment until 31 January 2027 | Live | https://twiggy-genie-sesh.onrender.com. Checked: health, a full order, 14 MCP tools. Keep it running, see [DEPLOYMENT.md](DEPLOYMENT.md) |

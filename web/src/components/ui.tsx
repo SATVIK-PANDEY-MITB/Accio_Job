@@ -105,7 +105,7 @@ export function Dialog({ open, onClose, title, description, children, side, wide
 export function Toasts() {
   const { toasts, dismiss } = useStore();
   return (
-    <div aria-live="polite" className="pointer-events-none fixed inset-x-4 top-[max(1rem,env(safe-area-inset-top))] z-60 grid justify-items-center gap-2">
+    <div aria-live="polite" className="print:hidden pointer-events-none fixed inset-x-4 top-[max(1rem,env(safe-area-inset-top))] z-60 grid justify-items-center gap-2">
       {toasts.map((t) => (
         <div key={t.id} role={t.tone === 'error' ? 'alert' : undefined} className="pointer-events-auto flex max-w-md animate-rise items-center gap-3 rounded-xl bg-night py-1.5 pr-1.5 pl-4 text-cream ring-1 ring-cream/15 shadow-lift">
           {t.tone === 'error' ? <TriangleAlert className="size-5 shrink-0 text-saffron" aria-hidden /> : <CircleCheck className="size-5 shrink-0 text-saffron" aria-hidden />}

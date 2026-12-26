@@ -6,6 +6,7 @@ import path from 'node:path';
 import { sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { CUISINES, DIETS, MEALS, type Profile } from '../../shared/types.ts';
+import { deleteAccount, exportData } from './auth/privacy.ts';
 import * as U from './auth/users.ts';
 import { addToCart, clearCart, replaceCart, setQuantity, snapshot, undoCart, viewCart, type CartOwner } from './commerce/cart.ts';
 import { placeOrder, previewOrder, type PlaceResult } from './commerce/checkout.ts';
@@ -99,6 +100,11 @@ export function createApp({ db, config, genie }: AppDeps): Express {
   app.post('/api/auth/guest', authLimit, async (_req, res) => { const p = await U.createGuest(db); await setSession(res, p.id); res.status(201).json(p); });
   app.post('/api/auth/logout', async (req, res) => { const s = cookie(req, SESSION_COOKIE); if (s) await U.endSession(db, s); res.clearCookie(SESSION_COOKIE, { path: '/' }).status(204).end(); });
   app.get('/api/me', async (req, res) => { res.json((await authenticate(db, req))?.profile ?? null); });
+  app.get('/api/me/export', withUser(db, async (_q, res, { profile }) => { res.set({ 'Content-Disposition': 'attachment; filename="twiggy-genie-data.json"', 'Cache-Control': 'no-store' }); return exportData(db, profile); }, { sessionOnly: true }));
+  app.delete('/api/me', authLimit, withUser(db, async (req, res, { profile }) => {
+    await deleteAccount(db, profile, z.object({ password: z.string().max(200).optional() }).parse(req.body ?? {}).password);
+    res.clearCookie(SESSION_COOKIE, { path: '/' });
+  }, { sessionOnly: true }));
   app.patch('/api/profile', withUser(db, async (req, _res, { profile }) => U.updateProfile(db, profile, U.ProfileInput.parse(req.body)), { sessionOnly: true }));
 
   app.get('/api/tokens', withUser(db, async (_q, _s, { profile }) => U.listTokens(db, profile.id), { sessionOnly: true }));

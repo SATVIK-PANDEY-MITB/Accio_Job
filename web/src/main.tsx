@@ -21,6 +21,7 @@ const Shell = screen(() => import('./components/Shell.tsx'), 'Shell');
 const connect = () => import('./pages/Connect.tsx');
 const ConnectPage = screen(connect, 'ConnectPage');
 const CreditsPage = screen(connect, 'CreditsPage');
+const PrivacyPage = screen(connect, 'PrivacyPage');
 const NotFoundPage = screen(connect, 'NotFoundPage');
 const food = () => import('./pages/Food.tsx');
 const DiscoverPage = screen(food, 'DiscoverPage');
@@ -38,7 +39,7 @@ const orders = () => import('./pages/Orders.tsx');
 const OrdersPage = screen(orders, 'OrdersPage');
 const OrderPage = screen(orders, 'OrderPage');
 
-const TITLES: [RegExp, string][] = [[/^\/genie/, 'Genie'], [/^\/discover/, 'Discover'], [/^\/restaurants/, 'Menu'], [/^\/cart/, 'Cart'], [/^\/thali/, 'Living Thali'], [/^\/what-if/, 'What-if Explorer'], [/^\/saved/, 'Saved plates'], [/^\/orders\/./, 'Track order'], [/^\/orders/, 'Orders'], [/^\/groups|^\/join/, 'Order together'], [/^\/profile/, 'Profile'], [/^\/connect/, 'Connect via MCP'], [/^\/login/, 'Log in'], [/^\/signup/, 'Sign up'], [/^\/welcome/, 'Your preferences'], [/^\/credits/, 'Photo credits']];
+const TITLES: [RegExp, string][] = [[/^\/genie/, 'Genie'], [/^\/discover/, 'Discover'], [/^\/restaurants/, 'Menu'], [/^\/cart/, 'Cart'], [/^\/thali/, 'Living Thali'], [/^\/what-if/, 'What-if Explorer'], [/^\/saved/, 'Saved plates'], [/^\/orders\/./, 'Track order'], [/^\/orders/, 'Orders'], [/^\/groups|^\/join/, 'Order together'], [/^\/profile/, 'Profile'], [/^\/connect/, 'Connect via MCP'], [/^\/login/, 'Log in'], [/^\/signup/, 'Sign up'], [/^\/welcome/, 'Your preferences'], [/^\/credits/, 'Photo credits'], [/^\/privacy/, 'Your data']];
 /** New screen: set the title and start at the top. */
 function RouteEffects() {
   const { pathname } = useLocation();
@@ -62,6 +63,7 @@ createRoot(document.getElementById('root')!).render(
           <Route path="/welcome" element={<WelcomePage />} />
           <Route path="/join/:invite" element={<JoinPage />} />
           <Route path="/credits" element={<CreditsPage />} />
+          <Route path="/privacy" element={<PrivacyPage />} />
           <Route element={<MaybeShell />}><Route path="/groups/:id" element={<GroupPage />} /></Route>
           <Route element={<Shell />}>
             <Route path="/genie" element={<GeniePage />} />

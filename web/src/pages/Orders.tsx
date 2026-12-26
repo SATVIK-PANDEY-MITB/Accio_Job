@@ -1,4 +1,4 @@
-import { ArrowLeft, Bell, BellOff, CircleX, Star, WifiOff } from 'lucide-react';
+import { ArrowLeft, Bell, BellOff, CircleX, Printer, Star, WifiOff } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useParams } from 'react-router';
 import type { OrderView } from '../../../shared/types.ts';
@@ -57,19 +57,20 @@ export function OrderPage() {
   useEffect(() => { if (live && id) api<OrderView>(`/api/orders/${id}`).then(noteOrder, () => {}); }, [live, id, noteOrder]);
   return (
     <Page className="max-w-4xl">
-      <Link to="/orders" className="mb-4 inline-flex min-h-11 items-center gap-2 font-medium text-soft hover:text-ink"><ArrowLeft className="size-5" aria-hidden />All orders</Link>
+      <Link to="/orders" className="mb-4 inline-flex print:hidden min-h-11 items-center gap-2 font-medium text-soft hover:text-ink"><ArrowLeft className="size-5" aria-hidden />All orders</Link>
       {error && <Failed error={error} onRetry={reload} />}
       {!order && !error && <SkeletonRows />}
       {order && (
         <>
           <PageHeader title={HEADLINE[order.status]} action={order.status !== 'CANCELLED' && (isActive(order.status) ? <IconButton label={sounds ? 'Turn order sounds off' : 'Play a sound when the status changes'} aria-pressed={sounds} onClick={() => setSounds(!sounds)}>{sounds ? <Bell className="size-5" aria-hidden /> : <BellOff className="size-5" aria-hidden />}</IconButton> : <Genie mood="celebrating" className="w-24" />)}>{isActive(order.status) ? undefined : `${order.restaurantName}, ${dateTime(order.placedAt)}`}</PageHeader>
           {isActive(order.status) && !live && <p role="status" className="mb-4 flex items-center gap-2 rounded-xl bg-peach p-3"><WifiOff className="size-4" aria-hidden />Connection lost. Reconnecting, and your order carries on.</p>}
-          {order.status === 'CANCELLED' ? <p className="mb-8 flex items-center gap-3 rounded-2xl bg-chilli-pale p-5 font-medium text-chilli"><CircleX className="size-6" aria-hidden />Nothing will be delivered for this order.</p> : <><TrackingScene status={order.status} className="mb-6" />{isActive(order.status) && <Eta order={order} />}<div className="mt-8 mb-10" aria-live="polite"><Timeline order={order} /></div></>}
-          {order.status === 'DELIVERED' && !order.groupId && <div className="mb-8 border-t border-line pt-6"><Rate order={order} /></div>}
+          {order.status === 'CANCELLED' ? <p className="mb-8 flex items-center gap-3 rounded-2xl bg-chilli-pale p-5 font-medium text-chilli"><CircleX className="size-6" aria-hidden />Nothing will be delivered for this order.</p> : <><TrackingScene status={order.status} className="mb-6 print:hidden" />{isActive(order.status) && <Eta order={order} />}<div className="mt-8 mb-10" aria-live="polite"><Timeline order={order} /></div></>}
+          {order.status === 'DELIVERED' && !order.groupId && <div className="mb-8 border-t border-line pt-6 print:hidden"><Rate order={order} /></div>}
+          <p className="mb-4 hidden text-lg print:block">Twiggy Genie receipt. {order.restaurantName}, {dateTime(order.placedAt)}. Simulated order, no payment was taken.</p>
           <ul className="border-t border-line">{order.items.map((i, n) => <li key={n} className="flex items-center gap-3 border-b border-line py-3"><DishPhoto name={i.name} sizes="56px" className="size-14 rounded-full" /><span className="min-w-0 flex-1">{i.quantity} × {i.name}{i.memberName && <span className="block text-sm text-soft">for {i.memberName}</span>}</span><span className="tabular-nums">{inr(i.unitPricePaise * i.quantity)}</span></li>)}</ul>
           <p className="figure flex justify-between py-4 text-3xl"><span>Total</span><span>{inr(order.totalPaise)}</span></p>
           <dl className="mb-6 grid gap-x-8 gap-y-3 text-soft sm:grid-cols-2"><div><dt className="text-sm">Delivering to</dt><dd className="text-ink">{order.address}</dd></div><div><dt className="text-sm">Order number</dt><dd className="text-ink">{order.id}</dd></div></dl>
-          <div className="flex flex-wrap gap-2"><CancelOrder order={order} onDone={noteOrder} />{!isActive(order.status) && !order.groupId && <Reorder orderId={order.id} />}</div>
+          <div className="flex flex-wrap gap-2 print:hidden"><Button tone="outline" onClick={() => print()}><Printer className="size-5" aria-hidden />Print receipt</Button><CancelOrder order={order} onDone={noteOrder} />{!isActive(order.status) && !order.groupId && <Reorder orderId={order.id} />}</div>
         </>
       )}
     </Page>

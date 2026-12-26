@@ -1,4 +1,4 @@
-import { ArrowLeft, Trash2 } from 'lucide-react';
+import { ArrowLeft, Download, Trash2 } from 'lucide-react';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
 import { CITIES, type City, type MemoryView, type Profile, type TasteView } from '../../../shared/types.ts';
@@ -7,7 +7,7 @@ import { Genie } from '../components/Genie.tsx';
 import { Logo } from '../components/Logo.tsx';
 import { AllergenPicker, BudgetField, DietPicker, fromProfile, PlaceFields, toBody, type Preferences } from '../components/preferences.tsx';
 import { LINKS, Page, PageHeader } from '../components/Shell.tsx';
-import { Button, buttonClass, DishPhoto, Failed, IconButton, Segmented, Skeleton } from '../components/ui.tsx';
+import { Button, buttonClass, Dialog, DishPhoto, Failed, IconButton, Segmented, Skeleton } from '../components/ui.tsx';
 import { api, ApiError, post, useLoad } from '../lib/api.ts';
 import { cn, inr, plural } from '../lib/format.ts';
 import { useStore } from '../lib/store.tsx';
@@ -137,6 +137,31 @@ function Taste() {
   );
 }
 
+function YourData({ member }: { member: boolean }) {
+  const [open, setOpen] = useState(false); const [busy, setBusy] = useState(false); const [error, setError] = useState<string | null>(null);
+  const remove = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault(); setBusy(true); setError(null);
+    const password = member ? String(new FormData(e.currentTarget).get('password')) : undefined;
+    try { await api('/api/me', { method: 'DELETE', body: { password } }); location.assign('/'); } catch (err) { setError(message(err)); setBusy(false); }
+  };
+  return (
+    <div className="grid justify-items-start gap-3">
+      <div className="flex flex-wrap gap-2">
+        <a href="/api/me/export" download className={buttonClass('outline')}><Download className="size-5" aria-hidden />Download my data</a>
+        <Button tone="outline" onClick={() => { setError(null); setOpen(true); }}><Trash2 className="size-5" aria-hidden />{member ? 'Delete my account' : 'Delete my guest data'}</Button>
+      </div>
+      <Link to="/privacy" className="inline-flex min-h-11 items-center linkish">How your data is used</Link>
+      <Dialog open={open} onClose={() => setOpen(false)} title={member ? 'Delete your account?' : 'Delete your guest data?'} description="Your profile, orders, chats, saved plates, access tokens and groups you host are erased at once. This cannot be undone.">
+        <form onSubmit={(e) => void remove(e)} className="grid gap-4">
+          {member && <div><label htmlFor="delete-password" className="mb-1.5 block font-semibold">Your password</label><input id="delete-password" name="password" type="password" autoComplete="current-password" required className="field" /></div>}
+          {error && <p role="alert" className="text-chilli">{error}</p>}
+          <div className="flex justify-end gap-2"><Button tone="outline" onClick={() => setOpen(false)}>Keep it</Button><Button type="submit" tone="danger" busy={busy}>Delete everything</Button></div>
+        </form>
+      </Dialog>
+    </div>
+  );
+}
+
 export function ProfilePage() {
   const { me, setMe, toast, theme, setTheme, sounds, setSounds } = useStore();
   const [draft, setDraft] = useState<(Preferences & { name: string }) | null>(null);
@@ -169,6 +194,7 @@ export function ProfilePage() {
       </form>
       <Section title="Your taste" hint="Counted from your own delivered orders. Group orders are left out."><Taste /></Section>
       <Section title="Look and sound"><div className="grid justify-items-start gap-5"><Segmented label="Colours" value={theme} onChange={setTheme} options={[['system', 'Match device'], ['light', 'Light'], ['dark', 'Dark']]} /><label className="flex cursor-pointer items-center gap-3"><input type="checkbox" checked={sounds} onChange={(e) => setSounds(e.target.checked)} className="size-5 accent-saffron" /><span className="font-semibold">Play a sound when an order moves on</span></label></div></Section>
+      <Section title="Your data" hint="It belongs to you."><YourData member={me.kind === 'member'} /></Section>
     </Page>
   );
 }

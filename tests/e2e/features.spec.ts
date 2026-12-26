@@ -163,3 +163,14 @@ test('the first page fills in by itself when the server is slow to start', async
   await expect(page.getByText(/^On the table:/)).toBeVisible({ timeout: 15_000 });
   expect(refused).toBeGreaterThan(2);
 });
+
+test('an account can be deleted from the profile, with the password', async ({ page }) => {
+  await page.request.post('/api/auth/signup', { data: { name: 'Leela', email: `d-${crypto.randomUUID()}@example.com`, password: 'e2e-password-1' } });
+  await page.request.patch('/api/profile', { data: { diet: 'veg', allergens: [], city: 'Pune' } });
+  await page.goto('/profile');
+  await page.getByRole('button', { name: 'Delete my account' }).click();
+  await page.getByLabel('Your password').fill('e2e-password-1');
+  await page.getByRole('button', { name: 'Delete everything' }).click();
+  await expect(page).toHaveURL(/\/$/);
+  expect(await (await page.request.get('/api/me')).json()).toBeNull();
+});

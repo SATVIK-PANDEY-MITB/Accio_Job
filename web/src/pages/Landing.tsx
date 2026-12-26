@@ -157,7 +157,7 @@ export function LandingPage() {
           </section>
         </>
       ) : <div className="mx-auto grid max-w-[80rem] gap-6 px-4 py-20 sm:px-8"><Skeleton className="h-14 w-80" /><Skeleton className="h-52" /></div>}
-      <footer className="border-t border-line"><div className="mx-auto flex max-w-[90rem] flex-wrap items-center justify-between gap-4 px-4 py-8 text-sm text-soft sm:px-8"><p>A competition project with simulated restaurants. No real food or payments.</p><Link to="/credits" className="linkish">Photo credits</Link></div></footer>
+      <footer className="border-t border-line"><div className="mx-auto flex max-w-[90rem] flex-wrap items-center justify-between gap-4 px-4 py-8 text-sm text-soft sm:px-8"><p>A competition project with simulated restaurants. No real food or payments.</p><nav aria-label="About" className="flex gap-6"><Link to="/privacy" className="linkish">Your data</Link><Link to="/credits" className="linkish">Photo credits</Link></nav></div></footer>
     </div>
   );
 }

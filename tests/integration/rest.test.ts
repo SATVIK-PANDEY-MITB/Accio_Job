@@ -24,6 +24,21 @@ describe('accounts', () => {
     expect((await b.req('/api/profile', 'PATCH', { lat: 28.6, lng: 77.2 })).status).toBe(400);
     expect((await b.req('/api/profile', 'PATCH', { diet: 'carnivore' })).body.error.code).toBe('VALIDATION_ERROR');
   });
+  it('exports your own data, and deletes the account only with the password', async () => {
+    const b = new Browser(s.url); const me = { name: 'Leela', email: 'leela@example.com', password: 'mango pickle 9' };
+    await b.req('/api/auth/signup', 'POST', me); await b.req('/api/cart/items', 'POST', { dishId: 'D0001' });
+    const { body: t } = await b.req('/api/tokens', 'POST', { label: 'Laptop' });
+    const bearer = { headers: { Authorization: `Bearer ${t.token}` } };
+    const file = await b.req('/api/me/export');
+    expect(file.headers.get('content-disposition')).toContain('attachment'); expect(file.body).toMatchObject({ profile: { name: 'Leela' }, orders: [], chat: [] });
+    expect(JSON.stringify(file.body)).not.toMatch(/hash|mango pickle/i);
+    expect((await fetch(`${s.url}/api/me`, { ...bearer, method: 'DELETE' })).status).toBe(403);
+    expect((await b.req('/api/me', 'DELETE', { password: 'wrong' })).status).toBe(403);
+    expect((await b.req('/api/me')).body.name).toBe('Leela');
+    expect((await b.req('/api/me', 'DELETE', { password: me.password })).status).toBe(204);
+    expect((await fetch(`${s.url}/api/cart`, bearer)).status).toBe(401);
+    expect((await b.req('/api/auth/login', 'POST', me)).status).toBe(401);
+  });
   it('requires login and blocks cross-site writes', async () => {
     expect((await new Browser(s.url).req('/api/cart')).status).toBe(401);
     const b = await Browser.guest(s.url);

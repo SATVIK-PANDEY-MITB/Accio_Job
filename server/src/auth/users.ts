@@ -19,7 +19,7 @@ export async function hashPassword(password: string): Promise<string> {
   const salt = randomBytes(16);
   return `${salt.toString('base64url')}.${(await scrypt(password, salt, 32, SCRYPT)).toString('base64url')}`;
 }
-async function verifyPassword(password: string, stored: string): Promise<boolean> {
+export async function verifyPassword(password: string, stored: string): Promise<boolean> {
   const [salt, hash] = stored.split('.');
   const expected = Buffer.from(hash ?? '', 'base64url');
   const actual = await scrypt(password, Buffer.from(salt ?? '', 'base64url'), 32, SCRYPT);

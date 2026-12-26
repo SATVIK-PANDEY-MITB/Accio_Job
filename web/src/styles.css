@@ -171,3 +171,9 @@
 .depth { translate: calc(var(--mx, 0) * var(--d) * 1px) calc(var(--my, 0) * var(--d) * 1px); transition: translate 0.5s var(--ease-out-soft); animation: var(--animate-drift); }
 .depth:nth-child(even) { animation-delay: -4s; }
 @media (prefers-reduced-motion: reduce) { .depth { translate: none; } }
+
+/* A printed page, such as a receipt, shows only the page itself, in full and without the app around it. */
+@media print {
+  aside, nav, [role='status'], [role='region'] { display: none !important; }
+  html, body, #root, #root div, main { height: auto !important; overflow: visible !important; }
+}

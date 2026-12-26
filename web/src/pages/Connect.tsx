@@ -70,4 +70,18 @@ export function CreditsPage() {
     </main>
   );
 }
+const PRIVACY: [string, string][] = [
+  ['What is stored', 'Your name, email, food rules, delivery place, cart, orders, saved plates, groups and chats. Passwords and access tokens are stored only as hashes, so nobody can read them back.'],
+  ['What the AI sees', 'When you chat, your messages, your food rules and the results of the tools it uses are sent to the language model provider, Google Gemini. A tool result can include your delivery address. Your email, password and access tokens are never sent.'],
+  ['Location and voice', 'Your location is used only if you tap a location button. Speech is turned into text by your browser, which may use its maker’s own service. The app does not record audio.'],
+  ['Cookies', 'One cookie keeps you logged in. There are no advertising or tracking cookies.'],
+  ['Money and food', 'Restaurants, deliveries and orders are simulated. No payment details are asked for, and no food is sent.'],
+  ['Your choices', 'On your profile you can download everything as a file, switch off taste memory, or delete your account and all of its data.'],
+];
+export const PrivacyPage = () => (
+  <main className="mx-auto max-w-3xl px-4 py-6 sm:px-8"><Link to="/" aria-label="Twiggy Genie home"><Logo /></Link>
+    <h1 className="mt-10 mb-6 text-4xl">Your data, in plain words</h1>
+    {PRIVACY.map(([title, body]) => <section key={title} className="border-t border-line py-5"><h2 className="mb-1.5 text-2xl">{title}</h2><p className="text-soft">{body}</p></section>)}
+  </main>
+);
 export const NotFoundPage = () => <main className="grid min-h-full place-items-center p-6 text-center"><div><Genie mood="searching" decorative className="mx-auto mb-5 w-40" /><h1 className="headline text-5xl">That page is not on the menu</h1><p className="mt-2 mb-6 text-soft">The link may be old or mistyped.</p><Link to="/" className={buttonClass()}>Back to the start</Link></div></main>;
